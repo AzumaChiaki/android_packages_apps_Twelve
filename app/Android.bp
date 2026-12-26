@@ -48,6 +48,7 @@ android_app {
     ],
 
     static_libs: [
+        "ArkUIWidgets",
         // DO NOT EDIT THIS SECTION MANUALLY
         "androidx.activity_activity",
         "androidx.appcompat_appcompat",
