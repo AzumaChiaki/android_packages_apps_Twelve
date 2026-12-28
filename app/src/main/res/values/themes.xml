@@ -110,7 +110,7 @@
     </style>
 
     <!-- App widget -->
-    <style name="Theme.Twelve.AppWidgetContainer" parent="Theme.Material3Expressive.DynamicColors.DayNight">
+    <style name="Theme.Twelve.AppWidgetContainer" parent="Theme.Material3Expressive.DynamicColors.Light">
         <item name="appWidgetRadius">28dp</item>
     </style>
 </resources>
