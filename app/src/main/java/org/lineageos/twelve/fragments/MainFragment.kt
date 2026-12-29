@@ -9,7 +9,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import androidx.activity.BackEventCompat
@@ -39,7 +38,6 @@ import com.google.android.material.search.SearchView
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import org.arkui.widget.ArkFloatingTabBar
 import org.lineageos.twelve.R
 import org.lineageos.twelve.SettingsActivity
 import org.lineageos.twelve.ext.getViewProperty
@@ -202,28 +200,13 @@ class MainFragment : Fragment(R.layout.fragment_main) {
             windowInsets
         }
 
-        if (navigationBarView is ArkFloatingTabBar) {
-            val button = playRandomSongsButton
-            val baseMargin = (button.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
-            navigationBarView.addOnLayoutChangeListener { bar, _, top, _, bottom, _, oldTop, _, oldBottom ->
-                val height = bottom - top
-                if (height != oldBottom - oldTop) {
-                    val params = button.layoutParams as ViewGroup.MarginLayoutParams
-                    params.bottomMargin = baseMargin + bar.height
-                    button.layoutParams = params
-                    ViewCompat.requestApplyInsets(viewPager2)
-                }
-            }
-        }
-
         ViewCompat.setOnApplyWindowInsetsListener(viewPager2) { v, windowInsets ->
             val displayCutoutInsets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.displayCutout()
             )
             val systemBarsInsets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 
-            val floatingBarHeight = (navigationBarView as? ArkFloatingTabBar)?.height ?: 0
-            fun adjustInsets(insets: Insets, portraitBottom: Int) = Insets.of(
+            fun adjustInsets(insets: Insets) = Insets.of(
                 when (!v.isRtl && resources.configuration.isLandscape) {
                     true -> 0
                     false -> insets.left
@@ -235,18 +218,18 @@ class MainFragment : Fragment(R.layout.fragment_main) {
                 },
                 when (resources.configuration.isLandscape) {
                     true -> insets.bottom
-                    false -> portraitBottom
+                    false -> 0
                 },
             )
 
             WindowInsetsCompat.Builder(windowInsets)
                 .setInsets(
                     WindowInsetsCompat.Type.systemBars(),
-                    adjustInsets(systemBarsInsets, floatingBarHeight),
+                    adjustInsets(systemBarsInsets),
                 )
                 .setInsets(
                     WindowInsetsCompat.Type.displayCutout(),
-                    adjustInsets(displayCutoutInsets, 0),
+                    adjustInsets(displayCutoutInsets),
                 )
                 .build()
         }
