@@ -5,6 +5,9 @@
 
 package org.lineageos.twelve.services
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.res.Resources
@@ -551,7 +554,11 @@ class PlaybackService : MediaLibraryService() {
                     true -> player.pause()
                     false -> {
                         maybeLoadResumptionPlaylist()
-                        player.play()
+                        if (player.mediaItemCount > 0) {
+                            player.play()
+                        } else {
+                            endEmptyStart(startId)
+                        }
                     }
                 }
             }
@@ -560,6 +567,30 @@ class PlaybackService : MediaLibraryService() {
         }
 
         else -> super.onStartCommand(intent, flags, startId)
+    }
+
+    /**
+     * The widget starts a foreground service. That has to show a notification in time, also when
+     * there is nothing to play.
+     */
+    @OptIn(UnstableApi::class)
+    private fun endEmptyStart(startId: Int) {
+        val channelId = DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(
+                channelId,
+                getString(R.string.app_name),
+                NotificationManager.IMPORTANCE_LOW
+            )
+        )
+        startForeground(
+            DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID,
+            Notification.Builder(this, channelId)
+                .setSmallIcon(R.drawable.ic_notification_small_icon)
+                .build()
+        )
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf(startId)
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
